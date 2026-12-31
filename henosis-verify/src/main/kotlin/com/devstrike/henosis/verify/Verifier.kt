@@ -111,7 +111,9 @@ class Verifier(
         val steps = mutableListOf<List<String>>()
         if (!Files.isDirectory(packageDir.resolve("node_modules"))) steps += listOf(yarnBinary, "install")
         steps += listOf(yarnBinary, "typecheck")
-        val install = runSteps("rn", packageDir, steps)
+        // The generated package ships without a yarn.lock. Yarn 4 refuses to create one when it
+        // detects CI (immutable installs), so `heno verify` failed on every CI runner.
+        val install = runSteps("rn", packageDir, steps, YARN_ALLOW_LOCKFILE)
         if (!install.passed) return install
         val gradlew = if (System.getProperty("os.name").startsWith("Windows")) "gradlew.bat" else "./gradlew"
         return runSteps("rn", android, listOf(listOf(gradlew, "assembleDebug", "--console=plain")))
@@ -141,13 +143,15 @@ class Verifier(
         target: String,
         directory: Path,
         steps: List<List<String>>,
+        extraEnvironment: Map<String, String> = emptyMap(),
     ): VerifyResult {
+        val env = extraEnvironment + environment
         val tail = ArrayDeque<String>()
         for (command in steps) {
             log("$target: ${command.joinToString(" ")}  (in $directory)")
             tail.clear()
             val code =
-                runner.run(command, directory, environment) { line ->
+                runner.run(command, directory, env) { line ->
                     log(line)
                     tail.addLast(line)
                     if (tail.size > 40) tail.removeFirst()
@@ -161,5 +165,10 @@ class Verifier(
             }
         }
         return VerifyResult(target, VerifyStatus.PASSED, "${steps.size} step(s) passed")
+    }
+
+    companion object {
+        /** Lets `yarn install` write the package's first lockfile on CI runners. */
+        val YARN_ALLOW_LOCKFILE: Map<String, String> = mapOf("YARN_ENABLE_IMMUTABLE_INSTALLS" to "false")
     }
 }

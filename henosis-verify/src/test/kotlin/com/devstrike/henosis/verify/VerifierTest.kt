@@ -54,6 +54,22 @@ class VerifierTest {
     }
 
     @Test
+    fun `yarn steps may write the first lockfile on CI runners`() {
+        val envs = mutableMapOf<String, Map<String, String>>()
+        val runner =
+            CommandRunner { command, _, environment, _ ->
+                envs[command.drop(1).joinToString(" ")] = environment
+                0
+            }
+        val dir = rnPackage()
+        Files.delete(dir.resolve("node_modules"))
+        Verifier(runner, yarnBinary = fakeTool("yarn")).verifyReactNative(dir).status shouldBe VerifyStatus.PASSED
+        envs.getValue("install")["YARN_ENABLE_IMMUTABLE_INSTALLS"] shouldBe "false"
+        envs.getValue("typecheck")["YARN_ENABLE_IMMUTABLE_INSTALLS"] shouldBe "false"
+        envs.getValue("assembleDebug --console=plain")["YARN_ENABLE_IMMUTABLE_INSTALLS"] shouldBe null
+    }
+
+    @Test
     fun `a failing step reports the command and the output tail`() {
         val runner =
             CommandRunner { command, _, _, onLine ->
