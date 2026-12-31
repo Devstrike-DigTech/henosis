@@ -28,5 +28,5 @@ First public release.
 - `heno verify` building the generated example apps with the documented exit codes.
 - Compatibility runs for Okio, osmdroid and ZXing (`docs/compatibility.md`).
 
-[Unreleased]: https://github.com/devstrike/henosis/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/devstrike/henosis/releases/tag/v0.1.0
+[Unreleased]: https://github.com/Devstrike-DigTech/henosis/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Devstrike-DigTech/henosis/releases/tag/v0.1.0

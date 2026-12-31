@@ -2,7 +2,7 @@
 
 > **Henosis** (Greek ἕνωσις, "oneness"): many forms flowing from one source and staying united with it. One SDK, every platform.
 > Product name: **Henosis** · CLI command: **`heno`** · Config file: **`henosis.yaml`**
-> Owner: Devstrike Digital Limited · License: Apache-2.0 · Repo: `github.com/devstrike/henosis`
+> Owner: Devstrike Digital Limited · License: Apache-2.0 · Repo: `github.com/Devstrike-DigTech/henosis`
 
 Put this file at the repo root as `CLAUDE.md`. It is the source of truth for scope. If a request conflicts with this file, stop and ask.
 

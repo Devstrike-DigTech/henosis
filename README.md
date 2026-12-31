@@ -22,7 +22,7 @@ for the sample SDK). Flutter 3.47+ and Node 22+ (with Corepack) are only needed 
 for the target you want to build.
 
 ```bash
-git clone https://github.com/devstrike/henosis.git && cd henosis
+git clone https://github.com/Devstrike-DigTech/henosis.git && cd henosis
 ```
 
 ```bash
@@ -83,11 +83,27 @@ Three public SDKs (Okio, osmdroid, ZXing) go through this loop with zero hand ed
 
 ## Install a release
 
-Each release ships `heno-<version>.zip` with launcher scripts; it needs only a JDK 17+:
+Each release on the [Releases page](https://github.com/Devstrike-DigTech/henosis/releases) ships
+`heno-<version>.zip` with launcher scripts for macOS, Linux and Windows. It needs only a JDK 17+.
+Download the zip, then:
 
 ```bash
-unzip heno-0.1.0.zip && ./heno-0.1.0/bin/heno --version
+unzip heno-0.1.0.zip && export PATH="$PWD/heno-0.1.0/bin:$PATH" && heno --version
 ```
+
+On Windows, run `heno-0.1.0\bin\heno.bat` from the unzipped folder. If `heno --version` says Java
+is missing or too old, install a JDK 17 or newer and set `JAVA_HOME`.
+
+## See how your packages are used
+
+[Henosis Insights](https://github.com/Devstrike-DigTech/henosis-insights) shows every integration of
+your SDK, per customer and per platform, with no data about the people using the apps. Packages
+that Henosis generates forward to your Android SDK, so add the Insights client to the Android SDK
+once ([integration guide](https://github.com/Devstrike-DigTech/henosis-insights/blob/main/docs/integration-guide.md))
+and the Flutter and React Native apps report through it. Out of the box those apps show up as
+native Android integrations. To have them labelled as Flutter or React Native, add the bridged-mode
+calls from section B of the guide to the generated packages. A `telemetry:` option in
+`henosis.yaml` that generates those calls for you is planned.
 
 ## How it works
 
