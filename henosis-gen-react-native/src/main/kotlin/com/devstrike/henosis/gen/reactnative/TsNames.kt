@@ -1,5 +1,7 @@
 package com.devstrike.henosis.gen.reactnative
 
+import com.devstrike.henosis.core.config.WrapperNames
+
 /** TypeScript and npm naming helpers. Pure and deterministic. */
 internal object TsNames {
     private val reserved =
@@ -64,17 +66,8 @@ internal object TsNames {
     fun directoryName(npmName: String): String = npmName.substringAfterLast('/')
 
     /** `@devstrike/sample-sdk` → `com.devstrike.samplesdk`; `sample-sdk` → `com.samplesdk`. */
-    fun androidPackage(npmName: String): String {
-        val scope = npmName.takeIf { it.startsWith("@") }?.substringBefore('/')?.removePrefix("@")
-        val name = npmName.substringAfterLast('/')
-        return listOfNotNull("com", scope, name).joinToString(".") { segment(it) }
-    }
+    fun androidPackage(npmName: String): String = WrapperNames.reactNativeAndroidPackage(npmName)
 
     /** `@devstrike/sample-sdk` → `devstrike-sample-sdk-source`: the custom export condition Metro resolves. */
     fun sourceCondition(npmName: String): String = npmName.removePrefix("@").replace('/', '-') + "-source"
-
-    private fun segment(text: String): String {
-        val cleaned = text.lowercase().replace(Regex("[^a-z0-9]"), "")
-        return if (cleaned.isEmpty() || !cleaned[0].isLetter()) "p$cleaned" else cleaned
-    }
 }

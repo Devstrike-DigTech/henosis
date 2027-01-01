@@ -6,6 +6,12 @@ All notable changes to Henosis are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `heno doctor` reports an error, with a fix hint, when a wrapper's Android namespace or Maven
+  coordinates equal the SDK's own (from `source.maven` or the facade classes' packages), which
+  used to fail later with an unclear Gradle error.
+
 ## [0.1.0] - 2026-10-09
 
 First public release.

@@ -10,6 +10,7 @@ import com.devstrike.henosis.core.config.ConstructorKind
 import com.devstrike.henosis.core.config.FacadeConfig
 import com.devstrike.henosis.core.config.HenosisConfig
 import com.devstrike.henosis.core.config.MethodSelector
+import com.devstrike.henosis.core.config.WrapperNames
 import com.devstrike.henosis.core.inspect.Inspector
 import com.devstrike.henosis.core.ir.Ir
 import com.devstrike.henosis.core.ir.IrConstructor
@@ -135,10 +136,62 @@ internal class IrBuilder(
                 error("targets.react_native.module", "'${rn.module}' is not a valid module name", "use PascalCase, e.g. SampleSdk")
             }
         }
+        checkWrapperNamesDifferFromSdk()
         return IrTargets(
             flutter = t.flutter?.let { IrFlutterTarget(it.packageName, it.org) },
             reactNative = t.reactNative?.let { IrReactNativeTarget(it.packageName, it.module) },
         )
+    }
+
+    /**
+     * A wrapper whose Android namespace or Maven coordinates equal the SDK's own fails to build,
+     * with a Gradle error that does not say why. Henosis does not read the SDK's manifest, so the
+     * SDK's namespace is judged by the Maven group in `source.maven` and by the packages of the
+     * facade classes, which is where SDKs put it in practice.
+     */
+    private fun checkWrapperNamesDifferFromSdk() {
+        val t = config.targets
+        val maven =
+            config.source.maven
+                ?.split(':')
+                ?.takeIf { parts -> parts.size == 3 && parts.none { it.isBlank() } }
+        val sdkCoordinates = maven?.let { "${it[0]}:${it[1]}" }
+        val sdkNamespaces = linkedMapOf<String, String>()
+        if (maven != null) sdkNamespaces[maven[0]] = "the SDK's Maven group in source.maven"
+        config.facades.forEachIndexed { i, facade ->
+            val pkg = facade.className.substringBeforeLast('.', missingDelimiterValue = "")
+            if (pkg.isNotEmpty()) sdkNamespaces.putIfAbsent(pkg, "the package of facades[$i].class")
+        }
+
+        val f = t.flutter
+        if (f != null && PACKAGE_NAME.matches(f.packageName) && REVERSE_DOMAIN.matches(f.org)) {
+            val coordinates = WrapperNames.flutterCoordinates(f.org, f.packageName)
+            val namespace = WrapperNames.flutterAndroidPackage(f.org, f.packageName)
+            val hint = "pick a package or org that differs from the SDK's, e.g. package: ${f.packageName}_flutter"
+            val where = sdkNamespaces[namespace]
+            if (coordinates == sdkCoordinates) {
+                error(
+                    "targets.flutter.package",
+                    "the Flutter plugin would build as $coordinates, the same Maven coordinates as the SDK in source.maven",
+                    hint,
+                )
+            } else if (where != null) {
+                error("targets.flutter.package", "the Flutter plugin's Android namespace $namespace is $where", hint)
+            }
+        }
+
+        val rn = t.reactNative
+        if (rn != null && NPM_NAME.matches(rn.packageName)) {
+            val namespace = WrapperNames.reactNativeAndroidPackage(rn.packageName)
+            val where = sdkNamespaces[namespace]
+            if (where != null) {
+                error(
+                    "targets.react_native.package",
+                    "the React Native module's Android namespace $namespace (from '${rn.packageName}') is $where",
+                    "pick an npm name that differs from the SDK's, e.g. ${rn.packageName}-react-native",
+                )
+            }
+        }
     }
 
     // ---- facades ----------------------------------------------------------------------------------
