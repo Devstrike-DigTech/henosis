@@ -56,6 +56,14 @@ targets:
 
 At least one target must be configured.
 
+Pick wrapper names that differ from the SDK's own. The Flutter plugin's Android package, namespace
+and Maven group are `org` + `.` + `package` (`com.devstrike.sample_sdk`), and its coordinates are
+that group plus `:package`. The React Native module's Android package and namespace come from the
+npm name (`@devstrike/sample-sdk` → `com.devstrike.samplesdk`). If either equals the SDK's own
+namespace or coordinates, the Android build fails with a Gradle error that does not say why, so
+`heno doctor` reports it as an error. It compares against the Maven group and coordinates in
+`source.maven` and against the packages of the facade classes.
+
 ## Method selectors
 
 | Selector | Meaning |

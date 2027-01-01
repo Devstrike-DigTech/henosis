@@ -5,6 +5,7 @@ import com.devstrike.henosis.core.codegen.GeneratedFile
 import com.devstrike.henosis.core.codegen.GeneratedHeader
 import com.devstrike.henosis.core.codegen.GeneratedPackage
 import com.devstrike.henosis.core.codegen.GeneratorContext
+import com.devstrike.henosis.core.config.WrapperNames
 import com.devstrike.henosis.core.ir.Ir
 
 /**
@@ -23,7 +24,7 @@ object FlutterGenerator {
         val target =
             ir.targets.flutter ?: throw IllegalArgumentException("the IR has no flutter target; add targets.flutter to henosis.yaml")
         val packageName = target.packageName
-        val androidPackage = "${target.org}.$packageName"
+        val androidPackage = WrapperNames.flutterAndroidPackage(target.org, packageName)
         val android = FlutterAndroid(ir, packageName, androidPackage, context)
         val files = mutableListOf<GeneratedFile>()
         files += GeneratedFile("pubspec.yaml", pubspec(ir, packageName, androidPackage, android.pluginClassName))

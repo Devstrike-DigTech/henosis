@@ -169,6 +169,39 @@ class DoctorTest {
     }
 
     @Test
+    fun `Flutter plugin with the SDK's own Maven coordinates is an error`() {
+        val finding =
+            run(base.replace("aar: ./sdk.aar", "maven: com.devstrike.sample_sdk:sample_sdk:1.0.0"))
+                .only(DoctorLevel.ERROR, "targets.flutter.package", "com.devstrike.sample_sdk:sample_sdk", "same Maven coordinates")
+        finding.hint.shouldNotBeNull() shouldContain "sample_sdk_flutter"
+    }
+
+    @Test
+    fun `Flutter plugin namespace equal to the SDK's Maven group is an error`() {
+        run(base.replace("aar: ./sdk.aar", "maven: com.devstrike.sample_sdk:core:1.0.0"))
+            .only(DoctorLevel.ERROR, "targets.flutter.package", "namespace com.devstrike.sample_sdk", "Maven group")
+    }
+
+    @Test
+    fun `React Native namespace equal to the SDK's Maven group is an error`() {
+        val result =
+            run(
+                base
+                    .replace("aar: ./sdk.aar", "maven: com.devstrike.converto:converto:1.0.0")
+                    .replace("package: \"@devstrike/sample-sdk\"", "package: \"@devstrike/converto\""),
+            )
+        val finding = result.only(DoctorLevel.ERROR, "targets.react_native.package", "namespace com.devstrike.converto", "Maven group")
+        finding.hint.shouldNotBeNull() shouldContain "@devstrike/converto-react-native"
+        result.errorPaths() shouldContainExactly listOf("targets.react_native.package")
+    }
+
+    @Test
+    fun `React Native namespace equal to a facade package is an error`() {
+        run(base.replace("package: \"@devstrike/sample-sdk\"", "package: x"))
+            .only(DoctorLevel.ERROR, "targets.react_native.package", "namespace com.x", "facades[0].class")
+    }
+
+    @Test
     fun `source checks need the file system`() {
         val loaded =
             com.devstrike.henosis.core.config.LoadedConfig(
